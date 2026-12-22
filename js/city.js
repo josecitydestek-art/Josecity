@@ -24,7 +24,7 @@ export function signAtlas(){const c=document.createElement('canvas');c.width=102
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t}
 
 export function buildCity(B,L,R=rng(2026)){
- const out={trees:[],palms:[],lamps:[],bushes:[],tufts:[],flowers:[],glowLamps:0,paths:[],no:[]};
+ const out={trees:[],palms:[],lamps:[],bushes:[],tufts:[],flowers:[],glowLamps:0,paths:[],no:[],benches:[]};
  const pick=a=>a[(R()*a.length)|0],seed=()=>R();
  const P3=(f,u,v,d)=>[f[0][0]+f[1][0]*u+f[2][0]*d,v,f[0][1]+f[1][1]*u+f[2][1]*d];
  const wall=(m,f,u0,v0,u1,v1,d,col)=>{if(u1-u0<.005||v1-v0<.005)return;B.quad(m,P3(f,u0,v0,d),P3(f,u1,v0,d),P3(f,u1,v1,d),P3(f,u0,v1,d),[f[2][0],0,f[2][1]],[u0,v0,u1,v0,u1,v1,u0,v1],col)};
@@ -233,7 +233,7 @@ export function buildCity(B,L,R=rng(2026)){
  boat(-24.4,95,Math.PI/2,9,'#f7f7f4',true);boat(-35.5,98,Math.PI/2,8,'#1f3d5e',true);boat(-24.6,106.5,Math.PI/2,6,'#c2402f',false);boat(28,121,.5,10,'#fdfdfb',true);
 
  /* ================= SOKAK MOBİLYASI ================= */
- const bench=(x,z,r)=>{B.at(x,z,r,.19);for(let i=0;i<4;i++)B.box('wood',0,.43,-.2+i*.135,1.8,.04,.11,'#f0d5a6');for(let i=0;i<3;i++)B.box('wood',0,.58+i*.14,-.29-i*.03,1.8,.11,.035,'#f0d5a6');for(const s of[-.75,.75]){B.box('plain',s,0,0,.06,.43,.5,'#2b3034');B.box('plain',s,.43,-.29,.05,.5,.05,'#2b3034')}},bin=(x,z)=>{B.at(x,z,0,.17);B.cyl('plain',0,0,0,.24,.27,.85,'#2f4a3f',14);B.cyl('metal',0,.85,0,.29,.29,.05,'#b9bdbf',14)};
+ const bench=(x,z,r)=>{out.benches.push([x,z,r]);B.at(x,z,r,.19);for(let i=0;i<4;i++)B.box('wood',0,.43,-.2+i*.135,1.8,.04,.11,'#f0d5a6');for(let i=0;i<3;i++)B.box('wood',0,.58+i*.14,-.29-i*.03,1.8,.11,.035,'#f0d5a6');for(const s of[-.75,.75]){B.box('plain',s,0,0,.06,.43,.5,'#2b3034');B.box('plain',s,.43,-.29,.05,.5,.05,'#2b3034')}},bin=(x,z)=>{B.at(x,z,0,.17);B.cyl('plain',0,0,0,.24,.27,.85,'#2f4a3f',14);B.cyl('metal',0,.85,0,.29,.29,.05,'#b9bdbf',14)};
  const lamp=(x,z,r,s=1)=>{out.lamps.push([x,z,r,s]);const lx=x+Math.sin(r)*1.5*s,lz=z+Math.cos(r)*1.5*s;L.lamp(lx,lz,14*s,'255,190,118',.95)},street=(x,z)=>{B.at(x,z,0,.16);B.box('metal',0,0,0,1.5,.02,1.5,'#6c6f70');B.box('gravel',0,.0,0,1.1,.035,1.1,'#8b7a62');out.trees.push([x,z,.78+R()*.16,0])};
  for(const[bi,b]of blocks.entries()){const[x0,z0,x1,z1]=b;let k=0;for(let x=x0+9;x<x1-7;x+=8.4,k++){for(const[z,r]of[[z0+1,Math.PI],[z1-1,0]])if(k%2===1)lamp(x,z,r);else if(!(bi===3&&z<20))street(x,z)}k=0;for(let z=z0+9;z<z1-7;z+=8.2,k++)for(const[x,r]of[[x0+1,-Math.PI/2],[x1-1,Math.PI/2]])if(k%2===1)lamp(x,z,r);else street(x,z)}
  for(let x=-84;x<90;x+=17){lamp(x,Nz-.8,0);if(x<80)out.trees.push([x+8.5,Nz-1.1,.75+R()*.2,0])}

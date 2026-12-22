@@ -5,7 +5,7 @@ const say=t=>{note.textContent=t;note.hidden=!t};
 const ready=/^(sb_publishable_|eyJ)/.test(SUPABASE_KEY)&&self===top&&!!self.supabase;
 let sb,user=null,profile=null,busy=false;
 
-function paint(){goog.disabled=busy;gl.textContent=!user?'Google ile giriş':profile?'Profilim':'Profilini oluştur';go.textContent=user&&profile?'Şehre gir':'Şehri Tanı';if(user&&profile)say(`Hoş geldiniz, ${profile.first_name} ${profile.last_name}`)}
+function paint(){goog.disabled=busy;gl.textContent=!user?'Google ile giriş':profile?'Profilim':'Profilini oluştur';go.textContent=user&&profile?'Şehre gir':'Şehri Tanı';if(user&&profile)say(`Hoş geldiniz, ${profile.first_name} ${profile.last_name}`);self.__hesap={sb,user,profile};dispatchEvent(new Event('jose-hesap'))}
 const fail=(id,t)=>{const i=form.elements[id];i.setAttribute('aria-invalid','true');$('#e-'+id).textContent=t;return i};
 const clear=()=>{err.textContent='';for(const i of form.querySelectorAll('input')){i.removeAttribute('aria-invalid');$('#e-'+i.name).textContent=''}};
 function open(){clear();const m=user.user_metadata||{},full=(m.full_name||m.name||'').trim().split(/\s+/),v=profile||{first_name:m.given_name||full.slice(0,-1).join(' ')||full[0]||'',last_name:m.family_name||(full.length>1?full.at(-1):''),username:''};

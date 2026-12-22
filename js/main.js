@@ -7,6 +7,7 @@ import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {initNoise,makeTextures,makeMaterials,Builder,CityLight,U,TIMES,makeSky,patch} from './engine.js';
 import {buildCity,signAtlas,PLACES,PLAN,STREETS} from './city.js';
+import {RESIDENTS} from './npc.js';
 import {plant,furniture,Traffic,People,Culler,waters,fountain,hills} from './life.js';
 
 const $=s=>document.querySelector(s),test=self.__test;
@@ -28,7 +29,7 @@ async function start(){
   await step(42,'Yollar ve binalar yükseliyor');const B=new Builder(),L=new CityLight(),city=buildCity(B,L);L.finish();let tris=B.meshes(M,scene);
   const sea=new THREE.Mesh(new THREE.PlaneGeometry(3400,1700).rotateX(-Math.PI/2),M.sea);sea.position.set(0,-1.15,84.5+850);sea.receiveShadow=true;scene.add(sea);hills(scene);
   await step(62,'Ağaçlar ve bahçeler dikiliyor');plant(scene,city,M,!phone);
-  await step(74,'Araçlar ve yayalar yola çıkıyor');const F=furniture(scene,city,M),tr=new Traffic(scene,city,M,!phone),pp=new People(scene,city,M,!phone),fm=fountain(scene,city.fountain),cull=new Culler(scene),every=()=>0;tr.update(0,every);pp.update(0,every);
+  await step(74,'Araçlar ve yayalar yola çıkıyor');const F=furniture(scene,city,M),tr=new Traffic(scene,city,M,!phone),pp=new People(scene,RESIDENTS,RESIDENTS.length,!phone),av=new People(scene,[],120,!phone),fm=fountain(scene,city.fountain),cull=new Culler(scene),every=()=>0;tr.update(0,every);pp.update(0,every);
 
   const sun=new THREE.DirectionalLight(0xffffff,3);sun.castShadow=true;sun.shadow.bias=-.00025;sun.shadow.normalBias=.06;sun.shadow.radius=2.2;scene.add(sun,sun.target);sun.shadow.autoUpdate=false;
   // hareketli araç ve yayaların gölgesi: ışığa katkısı olmayan ikinci harita
@@ -44,8 +45,8 @@ async function start(){
     M.sign.emissiveIntensity=t.night*.75;M.glow.color.setScalar(t.night>.1?2.2:1.1);F.lampGlow.material.color.setRGB(...(t.night>.1?[9,6.4,3.6]:[.8,.8,.78]));F.halo.visible=t.night>.1;fm.uniforms.l.value=k==='night'?.45:k==='dusk'?.85:1.05;tr.mode(t);sizeShadow();
     for(const m of[M.glass,M.sea,M.water2,M.pool,M.gloss,M.metal,M.glass0,M.rail,tr.paintM,tr.glassM])m.envMap=null;
     // durağan gölge haritası ve yansıma yalnızca burada, bir kez hesaplanır
-    const post=Qs[ql].post;cull.all();tr.update(clock,every);pp.update(clock,every);for(const o of casters)o.castShadow=true;tr.dynCast(false);pp.dynCast(false);sun.shadow.needsUpdate=true;renderer.shadowMap.needsUpdate=true;
-    const h=F.halo.visible;F.halo.visible=false;cCam.update(renderer,scene);F.halo.visible=h;for(const o of casters)o.castShadow=false;tr.dynCast(post);pp.dynCast(post);envB?.dispose();envB=pm.fromCubemap(cRT.texture);for(const m of[M.glass,M.gloss,M.metal,M.glass0,M.rail,tr.paintM,tr.glassM,M.water2,M.pool]){m.envMap=envB.texture;m.envMapIntensity=k==='night'?1.1:1;m.needsUpdate=true}M.sea.needsUpdate=true;
+    const post=Qs[ql].post;cull.all();tr.update(clock,every);pp.update(clock,every);for(const o of casters)o.castShadow=true;tr.dynCast(false);pp.dynCast(false);av.dynCast(false);sun.shadow.needsUpdate=true;renderer.shadowMap.needsUpdate=true;
+    const h=F.halo.visible;F.halo.visible=false;cCam.update(renderer,scene);F.halo.visible=h;for(const o of casters)o.castShadow=false;tr.dynCast(post);pp.dynCast(post);av.dynCast(post);envB?.dispose();envB=pm.fromCubemap(cRT.texture);for(const m of[M.glass,M.gloss,M.metal,M.glass0,M.rail,tr.paintM,tr.glassM,M.water2,M.pool]){m.envMap=envB.texture;m.envMapIntensity=k==='night'?1.1:1;m.needsUpdate=true}M.sea.needsUpdate=true;
     document.body.dataset.time=k;for(const b of document.querySelectorAll('[data-t]'))b.setAttribute('aria-pressed',b.dataset.t===k);if(bloom){bloom.strength=k==='night'?.42:k==='dusk'?.24:.07;bloom.threshold=k==='day'?1.6:1}}
   let composer,bloom,pr=1,scale=1,dirty=false;
   function setQuality(q){ql=q;const c=Qs[q];composer?.dispose();composer=bloom=null;scale=1;gov.reset();if(c.post){composer=new EffectComposer(renderer,new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,samples:4}));composer.addPass(new RenderPass(scene,cam));bloom=new UnrealBloomPass(new THREE.Vector2(4,4),.1,.55,1);composer.addPass(bloom);composer.addPass(new OutputPass());scene.add(dyn)}else scene.remove(dyn);
@@ -75,13 +76,13 @@ async function start(){
   // açılış kamerası: denizden şehre bakan yavaş süzülüş
   const IN=()=>innerWidth<innerHeight?{t:[8,21,0],r:205,a:-.2,y:25}:{t:[6,17,0],r:150,a:-.3,y:17};
   let it=0;const introCam=dt=>{it+=calm?0:dt;const p=IN(),a=p.a+.11*Math.sin(it*.07),e=1-Math.exp(-it*.12);look.set(...p.t);const R=p.r-14*e;cam.position.set(look.x+Math.sin(a)*R,p.y+3*e,look.z+Math.cos(a)*R);cam.lookAt(look)};
-  let last=performance.now(),time=0;
-  function frame(now){const raw=now-last,dt=Math.min(.05,Math.max(0,raw/1000));last=now;time+=calm?0:dt;clock=time;if(dirty)resize();
+  let last=performance.now(),time=0;const hook={tick:null,inside:null}; // yaşam sistemi buraya bağlanır; bağlanmazsa şehir eskisi gibi çalışır
+  function frame(now){const raw=now-last,dt=Math.min(.05,Math.max(0,raw/1000));last=now;time+=calm?0:dt;clock=time;if(dirty)resize();if(hook.inside){hook.inside(dt,time);return}
     if(intro)introCam(dt);
     else if(fly){fly.k=Math.min(1,fly.k+dt/2.4);const k=fly.k,e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;cam.position.lerpVectors(fly.a,fly.b,e);cam.position.y+=Math.sin(e*Math.PI)*fly.lift;look.lerpVectors(fly.ta,fly.tb,e);cam.lookAt(look);if(k>=1){fly=null;rig.position.copy(cam.position);ctl.target.copy(look);ctl.update();after()}}
     else{ctl.dampingFactor=1-Math.exp(-dt*9);ctl.update(dt);clamp();follow(dt)}
     const near=Math.max(.25,Math.min(3,cam.position.y*.03));if(Math.abs(near/cam.near-1)>.12){cam.near=near;cam.updateProjectionMatrix()}
-    U.uTime.value=time;fm.uniforms.h.value=innerHeight*renderer.getPixelRatio()*.5;cull.update(cam);tr.update(time,cull.see);pp.update(time,cull.see);renderer.shadowMap.needsUpdate=!!composer;composer?composer.render(dt):renderer.render(scene,cam);
+    U.uTime.value=time;fm.uniforms.h.value=innerHeight*renderer.getPixelRatio()*.5;cull.update(cam);tr.update(time,cull.see);hook.tick?.(dt);pp.update(time,cull.see);av.update(time,cull.see);renderer.shadowMap.needsUpdate=!!composer;composer?composer.render(dt):renderer.render(scene,cam);
     if(!test)gov.tick(raw,down||fly||now-lastTouch<500)}
   // arayüz
   $('#chips').innerHTML=PLACES.map(p=>`<button data-p="${p.id}">${p.name}</button>`).join('');drawMap();
@@ -94,7 +95,9 @@ async function start(){
   await step(94,'Son hazırlıklar');try{await renderer.compileAsync(scene,cam)}catch{}const fc=[];scene.traverse(o=>{if(o.isMesh&&o.frustumCulled){o.frustumCulled=false;fc.push(o)}});frame(performance.now());for(const o of fc)o.frustumCulled=true; // tüm veriler ekran kartına şimdi yüklenir
   if(!test){frame(performance.now());last=performance.now();renderer.setAnimationLoop(frame)}
   await step(100,'Şehir hazır');body.classList.add('live');if(!intro){body.classList.add('in')}if(wantIn)enter();
-  self.__jose={scene,cam,ctl,renderer,setTime,setQuality,goTo,frame,U,rig,cull,gov,introAt(t){it=t;intro=true;introCam(0);cull.last=null;last=performance.now();frame(last)},tris,M,shot(id,t,c,tg){goTo(id,true);if(c){rig.position.set(...c);ctl.target.set(...tg);ctl.update();snap()}cull.last=null;ctl.autoRotate=false;time=(t??3)-.05;last=performance.now()-50;frame(last+50);return renderer.info.render}};
+  const flyTo=(c,t,name)=>{cur='';ctl.autoRotate=false;const C=new THREE.Vector3(...c),T3=new THREE.Vector3(...t);if(calm){rig.position.copy(C);ctl.target.copy(T3);ctl.update();snap();fly=null}else fly={a:cam.position.clone(),b:C,ta:look.clone(),tb:T3,k:0,lift:Math.min(30,cam.position.distanceTo(C)*.25)};if(name)$('#where').textContent=name;for(const b of document.querySelectorAll('[data-p]'))b.setAttribute('aria-current',false)};
+  import('./live.js').then(m=>m.boot({scene,cam,ctl,renderer,canvas,city,PLAN,pp,av,hook,flyTo,closeSheet,phone,calm})).catch(e=>console.error('yaşam',e));
+  self.__jose={scene,hook,cam,ctl,renderer,setTime,setQuality,goTo,frame,U,rig,cull,gov,introAt(t){it=t;intro=true;introCam(0);cull.last=null;last=performance.now();frame(last)},tris,M,shot(id,t,c,tg){goTo(id,true);if(c){rig.position.set(...c);ctl.target.set(...tg);ctl.update();snap()}cull.last=null;ctl.autoRotate=false;time=(t??3)-.05;last=performance.now()-50;frame(last+50);return renderer.info.render}};
 }
 
 /* ---------- harita ---------- */
