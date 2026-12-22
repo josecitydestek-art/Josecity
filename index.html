@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><title>JOSE CITY</title>
+<meta name="claude:search" content="JOSE CITY, küçük ölçekli ve ayrıntılı bir sanal şehrin gezilebilir 3B sahnesi. Apartmanlar, villalar, renkli çarşı evleri, park, meydan ve sahil; hareketli araçlar ve yayalar. Harita, hazır bakış noktaları, gündüz, gün batımı ve gece ışığı ile kalite ayarı içerir. 3D city, city builder ortamı.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@900&family=Overpass:wght@500;700;900&display=swap">
+<style>
+:root{--blue:#0b4a94;--deep:#07305f;--white:#fff;--ink:#0f2239;color-scheme:light}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:#7fa9c9;color:var(--white);font:500 16px/1.4 Overpass,"Segoe UI",sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;min-height:44px;touch-action:manipulation}button:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.ui{position:fixed;z-index:2;transition:opacity .3s}.clean .ui{opacity:0;pointer-events:none}
+/* emaye sokak levhası */
+#plate{left:max(16px,env(safe-area-inset-left));top:calc(14px + env(safe-area-inset-top));background:var(--blue);border-radius:7px;padding:9px 15px 7px;box-shadow:inset 0 0 0 2px var(--blue),inset 0 0 0 3.5px #fff,0 3px 12px #0005;pointer-events:none}
+#plate h2{margin:0;font-size:23px;line-height:1.05;font-weight:900}#plate p{margin:2px 0 0;font-size:14px;line-height:1.2}
+#tools{right:max(16px,env(safe-area-inset-right));top:calc(14px + env(safe-area-inset-top));display:flex;gap:6px}
+#tools button,.seg button{background:#fff;color:var(--ink);border-radius:7px;padding:0 13px;font-weight:700;font-size:15px}#tools button[aria-expanded=true]{background:var(--blue);color:#fff}
+#dock{left:0;right:0;bottom:0;padding:44px 0 calc(12px + env(safe-area-inset-bottom));background:linear-gradient(#0000,#04142ab8);pointer-events:none;display:grid;gap:9px}
+#dock>*{pointer-events:auto}
+#chips{display:flex;gap:7px;overflow-x:auto;padding:3px 16px;scrollbar-width:none;touch-action:pan-x}#chips::-webkit-scrollbar{display:none}
+#chips button{flex:none;background:#0b2a4fd9;border-radius:7px;padding:0 15px;font-weight:700;font-size:15px}#chips button[aria-current=true]{background:#fff;color:var(--ink)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px;background:#fff;border-radius:8px;padding:3px}.seg button{padding:0 8px;min-height:44px;border-radius:5px;background:none}.seg button[aria-pressed=true]{background:var(--blue);color:#fff}
+#dock .seg{margin:0 16px;max-width:400px}
+@media(min-width:900px){#dock{grid-template-columns:minmax(0,1fr) 360px;align-items:center}#dock .seg{margin:0 16px 0 0;width:344px}}
+.sheet{right:max(16px,env(safe-area-inset-right));top:calc(82px + env(safe-area-inset-top));width:min(640px,calc(100vw - 32px));background:#fff;color:var(--ink);border-radius:10px;padding:14px;box-shadow:0 12px 44px #0006;max-height:calc(100dvh - 210px);overflow:auto}
+.sheet h2{margin:2px 0 10px;font-size:20px;font-weight:900;line-height:1.1}.sheet p{margin:10px 0 0;font-size:14px;color:#3b4c60}
+#plan{position:relative;border-radius:6px;overflow:hidden}#plan svg{display:block;width:100%}
+#plan button{position:absolute;transform:translate(-50%,-50%);background:none;padding:0;min-width:44px;display:grid;place-items:center;white-space:nowrap}
+#plan button{font-size:13px;font-weight:700;color:#fff;text-shadow:0 0 3px #07264a,0 0 3px #07264a,0 0 5px #07264a,0 1px 2px #07264a}
+#setp{width:min(340px,calc(100vw - 32px))}#setp .seg{background:#e7edf4}
+/* açılış */
+body:not(.in) .ui{opacity:0;pointer-events:none}.ui{transition:opacity .8s}
+#veil{position:fixed;inset:0;z-index:6;background:#cfe3f2;opacity:0;pointer-events:none;transition:opacity .9s ease-out}.veil #veil{opacity:1;transition:opacity .38s ease-in}
+#intro{position:fixed;inset:0;z-index:5;overflow:hidden;background:#141b33;color:#fff;display:grid;grid-template-rows:auto 1fr auto;padding:calc(max(5.5vh,22px) + env(safe-area-inset-top)) 22px calc(max(4vh,22px) + env(safe-area-inset-bottom))}
+.live #intro{background:none}.in #intro{visibility:hidden}
+.sky{position:absolute;inset:-1px;z-index:-2;transition:opacity 1.6s;animation:drift 16s ease-out both}.sky img{position:absolute;width:100%;height:100%;object-fit:cover}
+#dawn{opacity:clamp(0,calc((var(--p,0) - .06)*1.12),1);transition:opacity 1.3s linear}.live .sky{opacity:0}.live #dawn{opacity:1}
+@keyframes drift{from{transform:scale(1.07)}to{transform:none}}
+#intro::before,#intro::after{content:"";position:absolute;left:0;right:0;z-index:-1;pointer-events:none}
+#intro::before{top:0;height:46%;background:linear-gradient(#1a2350b3,#1a235000)}#intro::after{bottom:0;height:44%;background:linear-gradient(#0a142600,#0a1426d9)}
+#intro h1{margin:0;text-align:center;font:900 min(43vw,27vh)/.8 "Big Shoulders Display","Arial Narrow",Impact,sans-serif;letter-spacing:-.012em;display:grid;justify-content:center}
+#intro h1 span{display:flex;justify-content:center;overflow:hidden;padding:.05em .03em .02em}#intro h1 i{font-style:normal;display:block;animation:rise 1.15s cubic-bezier(.16,.9,.22,1) both;animation-delay:calc(.18s + var(--i)*.075s)}
+@keyframes rise{from{transform:translateY(125%)}to{transform:none}}
+#act{align-self:end;grid-row:3;width:min(400px,100%);margin:0 auto;display:grid;gap:11px;animation:up .9s .95s cubic-bezier(.16,.9,.22,1) both}
+@keyframes up{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+#act button{position:relative;min-height:58px;border-radius:12px;font-weight:700;font-size:18px;padding:3px 18px 0;display:flex;align-items:center;justify-content:center;gap:11px;overflow:hidden;transition:transform .15s}#act button:active{transform:scale(.98)}
+#act svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;margin-top:-3px}
+#go{background:#ffc93f;color:#1c1a33}#go svg{transition:transform .2s}#go:hover svg{transform:translateX(4px)}
+#goog{background:#ffffff24;box-shadow:inset 0 0 0 1.5px #ffffffb3}#goog:hover{background:#ffffff3d}
+#note{margin:0;background:#fff;color:#1c1a33;border-radius:12px;padding:13px 16px 11px;font-size:15px;text-align:center}
+#state{display:grid;gap:8px;font-size:15px;text-shadow:0 1px 6px #0a1426;transition:opacity .5s;margin-top:3px}#state div{display:flex;justify-content:space-between;gap:12px}#state p{margin:0}#pct{font-variant-numeric:tabular-nums;font-weight:700}
+#state b{display:block;height:3px;border-radius:2px;background:#ffffff40;overflow:hidden}#state b::after{content:"";display:block;height:100%;background:#ffc93f;transform-origin:0 0;transform:scaleX(var(--p,0));transition:transform .5s}
+.live #state{opacity:0}.fail #state b,.fail #pct,.fail #act button{display:none}.want:not(.live) #go{background:#ffe19a}
+@media(min-width:760px) and (orientation:landscape){#intro h1{font-size:min(25vw,43vh);display:flex;gap:.2em}#act{width:min(640px,100%);grid-template-columns:1fr 1fr}#note,#state{grid-column:1/-1}}
+@media(orientation:landscape) and (max-height:480px){#intro{padding-block:12px}#act button{min-height:48px}#intro h1{font-size:min(22vw,46vh)}}
+/* profil */
+#goog:disabled{opacity:.6;cursor:default}
+#prof{border:0;padding:0;margin:auto;width:min(440px,calc(100vw - 28px));max-height:calc(100dvh - 28px);overflow:auto;border-radius:16px;background:#fff;color:#1c1a33;box-shadow:0 24px 80px #000a}
+#prof::backdrop{background:#0a1426b3}
+#pform{padding:26px 22px 20px;display:grid;gap:15px}#pform h2{margin:0;font-size:27px;font-weight:900;line-height:1.1}#pform>p{margin:-9px 0 0;font-size:15px;color:#55536b;overflow-wrap:anywhere}
+#pform label{display:grid;gap:5px;font-weight:700;font-size:15px}#pform input{font:500 17px Overpass,"Segoe UI",sans-serif;height:50px;width:100%;border:1.5px solid #8b899c;border-radius:10px;padding:2px 14px 0;background:#fff;color:inherit;-webkit-user-select:text;user-select:text}
+#pform input:focus{outline:3px solid #ffc93f;outline-offset:1px;border-color:#1c1a33}#pform input[aria-invalid]{border-color:#b3261e}
+#pform small{font-weight:500;font-size:14px;color:#b3261e}#pform small:empty,#perr:empty{display:none}#pform #perr{margin:0;color:#b3261e}
+#pform button{border-radius:12px;min-height:52px;font-weight:700;font-size:17px;padding-top:3px}#psave{background:#ffc93f;color:#1c1a33}#psave:disabled{opacity:.6}#prow{display:flex;gap:8px}.priv{justify-self:center;color:inherit;font-size:14px;padding:6px 10px;margin:-4px 0 -8px}#act .priv{grid-column:1/-1;text-shadow:0 1px 6px #0a1426}#prow button{flex:1;background:#ecebf3;color:#1c1a33;min-height:46px;font-size:15px}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+</head><body>
+<section id="intro" aria-label="JOSE CITY açılış ekranı">
+<div class="sky" aria-hidden="true"><picture><source media="(orientation:portrait)" srcset="img/night-p.webp"><img src="img/night-l.webp" alt=""></picture><picture id="dawn"><source media="(orientation:portrait)" srcset="img/dusk-p.webp"><img src="img/dusk-l.webp" alt=""></picture></div>
+<h1 aria-label="JOSE CITY"><span aria-hidden="true"><i style="--i:0">J</i><i style="--i:1">O</i><i style="--i:2">S</i><i style="--i:3">E</i></span><span aria-hidden="true"><i style="--i:4">C</i><i style="--i:5">I</i><i style="--i:6">T</i><i style="--i:7">Y</i></span></h1>
+<div id="act"><p id="note" role="status" hidden></p>
+<button id="go"><span>Şehri Tanı</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button>
+<button id="goog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c.6-4.4 3.8-6.5 8-6.5s7.4 2.1 8 6.5"/></svg><span>Google ile giriş</span></button>
+<div id="state"><div><p id="step" role="status">Şehir uyanıyor</p><span id="pct">%0</span></div><b></b></div><a class="priv" href="gizlilik.html">Gizlilik</a></div></section><div id="veil"></div>
+<canvas id="c" aria-label="JOSE CITY şehrinin üç boyutlu görünümü. Sürükleyerek döndürünüz, iki parmakla yaklaşınız."></canvas>
+<header id="plate" class="ui" inert><h2>JOSE CITY</h2><p id="where">Genel görünüm</p></header>
+<div id="tools" class="ui" inert><button data-open="mapp" aria-expanded="false">Harita</button><button data-open="setp" aria-expanded="false">Görüntü</button></div>
+<section id="mapp" class="ui sheet" hidden><h2>Şehir haritası</h2><div id="plan"></div><p>Gitmek istediğiniz yere dokununuz.</p></section>
+<section id="setp" class="ui sheet" hidden><h2>Görüntü kalitesi</h2><div class="seg"><button data-q="oto">Akıcı</button><button data-q="yuksek">Yüksek</button><button data-q="uhd">4K</button></div><p>Çözünürlük: <span id="res"></span></p><p>4K, güçlü bir ekran kartı ister. Telefonda Akıcı önerilir.</p><button data-hide style="margin-top:12px;width:100%;background:var(--blue);color:#fff;border-radius:7px;font-weight:700">Düğmeleri gizle</button><p>Geri getirmek için ekrana bir kez dokununuz.</p></section>
+<div id="dock" class="ui" inert><nav id="chips" aria-label="Bakış noktaları"></nav><div class="seg" role="group" aria-label="Günün saati"><button data-t="day">Gündüz</button><button data-t="dusk">Gün batımı</button><button data-t="night">Gece</button></div></div>
+<dialog id="prof" aria-labelledby="ptitle"><form id="pform" novalidate><h2 id="ptitle">Profilinizi oluşturun</h2><p id="pmail"></p>
+<label>İsim<input name="first_name" autocomplete="given-name" maxlength="50" aria-describedby="e-first_name"><small id="e-first_name" role="alert"></small></label>
+<label>Soyisim<input name="last_name" autocomplete="family-name" maxlength="50" aria-describedby="e-last_name"><small id="e-last_name" role="alert"></small></label>
+<label>Kullanıcı adı<input name="username" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="20" aria-describedby="e-username"><small id="e-username" role="alert"></small></label>
+<p id="perr" role="alert"></p><button id="psave">Kaydet</button><div id="prow"><button type="button" id="pclose">Kapat</button><button type="button" id="pout">Çıkış yap</button></div><a class="priv" href="gizlilik.html" target="_blank" rel="noopener">Gizlilik politikası</a></form></dialog>
+<script type="module" src="js/main.js"></script>
+<script src="js/vendor/supabase.js"></script>
+<script type="module" src="js/account.js"></script>
+</body></html>
