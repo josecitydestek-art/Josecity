@@ -1,29 +1,34 @@
 // JOSE CITY – dünya verisi ve yürünebilir alan. Bu dosya üç yerde ortaktır: sayfa, yol bulma işçisi ve veritabanı tohumu.
 export const WALK=1.25,RUN=2.6,DAY=86400,TZ=10800;                 // m/sn, m/sn, sn, Türkiye saati (UTC+3)
-/* Mekânlar: kapı noktası (x,z). kind: is = satın alınabilir işletme, kamu, acik = açık alan */
+/* Mekânlar: kapı noktası (x,z). kind: is = dükkân, kamu, acik = açık alan, ofis = yeterli kişi olunca açılan iş yeri */
 export const PLACES=[
- {id:'firin',name:'Defne Fırını',x:-21.7,z:-8.2,kind:'is',price:6000,rate:9,cost:9},
- {id:'kitapkahve',name:'Kitap ve Kahve',x:-16,z:-8.2,kind:'is',price:7000,rate:9,cost:11},
- {id:'market',name:'Jose Market',x:-10.4,z:-8.2,kind:'is',price:9000,rate:14,cost:9},
- {id:'eczane',name:'Mavi Eczane',x:-4.7,z:-8.2,kind:'is',price:9000,rate:8,cost:16},
- {id:'cicek',name:'Çiçek Evi',x:4.1,z:-8.2,kind:'is',price:5000,rate:6,cost:12},
- {id:'lokanta',name:'Nar Lokantası',x:9.8,z:-8.2,kind:'is',price:10000,rate:10,cost:16},
- {id:'berber',name:'Berber Can',x:15.4,z:-8.2,kind:'is',price:5000,rate:5,cost:13},
- {id:'optik',name:'Işık Optik',x:21,z:-8.2,kind:'is',price:6000,rate:4,cost:22},
+ {id:'firin',name:'Defne Fırını',x:-21.7,z:-8.2,kind:'is'},
+ {id:'kitapkahve',name:'Kitap ve Kahve',x:-16,z:-8.2,kind:'is'},
+ {id:'market',name:'Jose Market',x:-10.4,z:-8.2,kind:'is'},
+ {id:'eczane',name:'Mavi Eczane',x:-4.7,z:-8.2,kind:'is'},
+ {id:'cicek',name:'Çiçek Evi',x:4.1,z:-8.2,kind:'is'},
+ {id:'lokanta',name:'Nar Lokantası',x:9.8,z:-8.2,kind:'is'},
+ {id:'berber',name:'Berber Can',x:15.4,z:-8.2,kind:'is'},
+ {id:'optik',name:'Işık Optik',x:21,z:-8.2,kind:'is'},
  {id:'otel',name:'Liman Otel',x:57.6,z:-10,kind:'kamu'},
- {id:'kafe',name:'Sahil Kafe',x:13.4,z:21.2,kind:'is',price:12000,rate:15,cost:12},
- {id:'pastane',name:'Deniz Pastanesi',x:47.3,z:8.2,kind:'is',price:7000,rate:9,cost:11},
- {id:'dondurma',name:'Ada Dondurma',x:55.2,z:8.2,kind:'is',price:5000,rate:10,cost:7},
- {id:'bisiklet',name:'Bisiklet Dükkânı',x:63.1,z:8.2,kind:'is',price:8000,rate:4,cost:30},
- {id:'bakkal',name:'Zeytin Bakkal',x:71,z:8.2,kind:'is',price:6000,rate:12,cost:8},
- {id:'terzi',name:'Terzi Hanım',x:78.9,z:8.2,kind:'is',price:6000,rate:5,cost:18},
- {id:'cicek2',name:'Çiçek Evi Çarşı',x:86.8,z:8.2,kind:'is',price:5000,rate:6,cost:12},
+ {id:'kafe',name:'Sahil Kafe',x:13.4,z:21.2,kind:'is'},
+ {id:'pastane',name:'Deniz Pastanesi',x:47.3,z:8.2,kind:'is'},
+ {id:'dondurma',name:'Ada Dondurma',x:55.2,z:8.2,kind:'is'},
+ {id:'bisiklet',name:'Bisiklet Dükkânı',x:63.1,z:8.2,kind:'is'},
+ {id:'bakkal',name:'Zeytin Bakkal',x:71,z:8.2,kind:'is'},
+ {id:'terzi',name:'Terzi Hanım',x:78.9,z:8.2,kind:'is'},
+ {id:'cicek2',name:'Çiçek Evi Çarşı',x:86.8,z:8.2,kind:'is'},
  {id:'kutuphane',name:'Jose City Kütüphanesi',x:-2.4,z:30,kind:'kamu'},
  {id:'meydan',name:'Meydan',x:-1,z:37,kind:'acik',r:9},
  {id:'park',name:'Çınar Parkı',x:-57,z:33,kind:'acik',r:16},
  {id:'sahil',name:'Sahil',x:8,z:78,kind:'acik',r:22},
  {id:'iskele',name:'İskele',x:-30,z:106,kind:'acik',r:8},
- {id:'avlu',name:'Yeşil avlu',x:0,z:-30.6,kind:'acik',r:9}];
+ {id:'avlu',name:'Yeşil avlu',x:0,z:-30.6,kind:'acik',r:9},
+ {id:'klinik',name:'Jose City Kliniği',x:60.5,z:-10,kind:'ofis',need:3},
+ {id:'kurs',name:'Kule Kurs Merkezi',x:61.5,z:-10,kind:'ofis',need:3},
+ {id:'yazilim',name:'Kule Yazılım Ofisi',x:62.5,z:-10,kind:'ofis',need:3},
+ {id:'mimarlik',name:'Kule Mimarlık Bürosu',x:63.5,z:-10,kind:'ofis',need:3},
+ {id:'gazete',name:'Jose City Gazetesi',x:64.5,z:-10,kind:'ofis',need:3}];
 export const PLACE=Object.fromEntries(PLACES.map(p=>[p.id,p]));
 /* Konut binaları: kapı, kat, kat başına daire */
 export const HOMES=[
@@ -34,33 +39,28 @@ export const HOMES=[
  {id:'yelken',name:'Yelken Apartmanı',x:55.4,z:51,floors:4,per:6},
  {id:'marti',name:'Martı Apartmanı',x:80.6,z:51,floors:5,per:6},
  {id:'kule',name:'Liman Kulesi Daireleri',x:62.5,z:-10,floors:11,per:4}];
-export const HOME=Object.fromEntries(HOMES.map(h=>[h.id,h]));
-export const KINDS={studyo:{name:'Stüdyo',w:6,d:5},bir:{name:'1+1 daire',w:8,d:6},iki:{name:'2+1 daire',w:10,d:7}};
+/* Yöneticinin kalıcı evi: ev listesinde yer almaz, sunucu başkasına vermez. Nokta, sahildeki özel köprünün kapısıdır */
+export const VILLA={id:'villa',name:'Sahil Villası',x:24,z:81.5,floors:1,per:1};
+export const HOME=Object.fromEntries([...HOMES,VILLA].map(h=>[h.id,h]));
+export const KINDS={studyo:{name:'Stüdyo',w:6,d:5},bir:{name:'1+1 daire',w:8,d:6},iki:{name:'3+1 daire',w:10,d:7},villa:{name:'Özel villa',w:15,d:9}};
 export const kindOf=(b,no)=>{const i=(no-1)%HOME[b].per;return b==='kule'?(i%2?'iki':'bir'):i<3?'studyo':i<5?'bir':'iki'};
-export const unitPrice=(b,f,k)=>Math.round(({studyo:1500,bir:4500,iki:9000}[k]*(b==='kule'?1.5:b==='marti'||b==='yelken'?1.2:1)*(1+f*.04))/50)*50;
-/* Mekânda yapılabilenler */
+/* Yeni mahalleler: yalnızca gerçek kullanıcı nüfusuna göre açılır */
+export const DISTRICTS=[25,75,150,300];
+/* Mekânlardaki isteğe bağlı sosyal etkinlikler: [mekân, kod, düğme, herkesin gördüğü ifade]. Karakterin durumunu etkilemez */
 export const OFFERS=[
- ['firin','simit','Simit ve çay',14,22,4,3],['firin','kahvalti','Kahvaltı tabağı',38,55,8,8],['kitapkahve','kahve','Filtre kahve',18,2,24,6],['kitapkahve','sayfa','Kitap okuma saati',12,0,-4,14,2],
- ['market','sandvic','Hazır sandviç',20,30,2,1],['bakkal','meyve','Mevsim meyvesi',12,18,5,3],['eczane','vitamin','Vitamin',24,0,30,0],['cicek','buket','Çiçek buketi',26,0,0,22],['cicek2','buket2','Saksı çiçeği',22,0,0,18],
- ['lokanta','corba','Günün çorbası',24,38,6,6],['lokanta','tabak','Nar usulü akşam yemeği',58,80,10,14],['berber','sac','Saç değişikliği',40,0,0,12],['terzi','kiyafet','Yeni kıyafet',45,0,0,14],
- ['optik','muayene','Göz muayenesi',30,0,6,4],['otel','dinlen','Lobide dinlenme',25,4,34,8],['kafe','cay','Demli çay',10,3,14,8],['kafe','tost','Tost ve ayran',32,45,6,8],['pastane','pasta','Dilim pasta',28,24,4,20],
- ['dondurma','kulah','Dondurma külahı',15,10,2,22],['bisiklet','tur','Bisiklet turu',35,-6,-8,40],['kutuphane','ders','Ders çalış',0,-3,-5,2,4],['kutuphane','oku','Kitap oku',0,-2,-2,8,2],
- ['meydan','seyir','Fıskiyeyi seyret',0,0,4,10],['park','yuruyus','Park yürüyüşü',0,-3,4,14],['sahil','deniz','Denizi izle',0,0,6,14],['iskele','balik','Balık tut',0,4,-3,16],['avlu','sohbet','Avluda dinlen',0,0,10,8]
-].map(([place,id,name,price,tok,enerji,keyif,bilgi=0])=>({place,id,name,price,tok,enerji,keyif,bilgi}));
-/* Meslekler: çalışılan yer, saatlik ücret, gereken bilgi */
+ ['firin','simit','Simit ve çay al','simit yiyor'],['kitapkahve','kahve','Kahve iç','kahve içiyor'],['kitapkahve','sayfa','Kitap oku','kitap okuyor'],['market','alisveris','Rafları gez','markette geziyor'],['bakkal','sohbetb','Bakkalla sohbet et','bakkalla sohbet ediyor'],['eczane','selam','Eczacıya selam ver','eczacıyla konuşuyor'],
+ ['cicek','buket','Çiçekleri kokla','çiçek seçiyor'],['cicek2','buket2','Saksı çiçeği seç','saksı çiçeği seçiyor'],['lokanta','masa','Sofraya otur','sofrada'],['optik','dene','Gözlük dene','gözlük deniyor'],['otel','lobi','Lobide otur','otel lobisinde'],['kafe','cay','Çay iç','çay içiyor'],['kafe','manzara','Denizi izle','denizi izliyor'],
+ ['pastane','pasta','Pasta ye','pasta yiyor'],['dondurma','kulah','Dondurma ye','dondurma yiyor'],['bisiklet','tur','Bisikletlere bak','bisikletlere bakıyor'],['kutuphane','ders','Ders çalış','ders çalışıyor'],['kutuphane','oku','Kitap oku','kitap okuyor'],
+ ['meydan','seyir','Fıskiyeyi seyret','fıskiyeyi izliyor'],['meydan','selamver','Meydana selam ver','herkese selam veriyor'],['park','yuruyus','Parkta gez','parkta geziyor'],['park','piknik','Piknik yap','piknik yapıyor'],['sahil','deniz','Denizi izle','denizi izliyor'],['iskele','balik','Balık tut','balık tutuyor'],['avlu','sohbet','Avluda otur','avluda oturuyor']
+].map(([place,id,name,hal])=>({place,id,name,hal}));
+/* Meslekler: herkes şartsız seçer, seçim kalıcıdır; sıra: kod, ad, iş yeri */
 export const JOBS=[
- ['garson','Garson','kafe',110,0],['tezgahtar','Tezgâhtar','market',105,0],['firinci','Fırıncı','firin',120,3],['barista','Barista','kitapkahve',120,5],['cicekci','Çiçekçi','cicek',118,5],['asci','Aşçı','lokanta',150,15],
- ['bisikletci','Bisiklet tamircisi','bisiklet',150,18],['kuafor','Kuaför','berber',155,20],['terzi','Terzi','terzi',160,24],['kutuphaneci','Kütüphaneci','kutuphane',170,32],['resepsiyon','Resepsiyonist','otel',175,36],['eczaci','Eczacı','eczane',230,60]
-].map(([id,name,place,wage,need])=>({id,name,place,wage,need}));
+ ['garson','Garson','kafe'],['tezgahtar','Tezgâhtar','market'],['firinci','Fırıncı','firin'],['barista','Barista','kitapkahve'],['cicekci','Çiçekçi','cicek'],['asci','Aşçı','lokanta'],
+ ['bisikletci','Bisiklet tamircisi','bisiklet'],['kuafor','Kuaför','berber'],['terzi','Terzi','terzi'],['kutuphaneci','Kütüphaneci','kutuphane'],['resepsiyon','Resepsiyonist','otel'],['eczaci','Eczacı','eczane'],
+ ['bakkal','Bakkal','bakkal'],['pastaci','Pastacı','pastane'],['dondurmaci','Dondurmacı','dondurma'],['gozlukcu','Gözlükçü','optik'],
+ ['doktor','Doktor','klinik'],['ogretmen','Öğretmen','kurs'],['yazilimci','Yazılımcı','yazilim'],['mimar','Mimar','mimarlik'],['gazeteci','Gazeteci','gazete']
+].map(([id,name,place])=>({id,name,place}));
 export const JOB=Object.fromEntries(JOBS.map(j=>[j.id,j]));
-/* Mobilya kataloğu: genişlik ve derinlik metre */
-export const FURN=[
- ['yatak','Çift kişilik yatak',320,1.7,2.1],['tekyatak','Tek kişilik yatak',180,1,2.1],['kanepe','Kanepe',290,2.1,.95],['koltuk','Koltuk',150,.9,.9],['sehpa','Orta sehpa',70,1.1,.6],['halı','Dokuma halı',90,2.4,1.7],
- ['masa','Yemek masası',160,1.5,.9],['sandalye','Sandalye',40,.48,.5],['calisma','Çalışma masası',170,1.3,.65],['kitaplik','Kitaplık',180,1.1,.35],['dolap','Gardırop',240,1.5,.62],['tv','Televizyon ünitesi',420,1.7,.42],
- ['lamba','Ayaklı lamba',80,.42,.42],['bitki','Salon bitkisi',55,.55,.55],['tezgah','Mutfak tezgâhı',380,2.2,.65],['buzdolabi','Buzdolabı',350,.7,.7]
-].map(([id,name,price,w,d])=>({id:id.replace('ı','i'),name,price,w,d}));
-export const FUR=Object.fromEntries(FURN.map(f=>[f.id,f]));
-
 /* ---------- yürünebilir alan: 1 m ızgara. 0 kapalı; 1 kaldırım; 2 çim; 5 yol; ---------- */
 export const G={x0:-134,z0:-94,w:268,h:208};
 export function buildGrid(plan,trees,tables=[]){const g=new Uint8Array(G.w*G.h).fill(2),X=[-100,-34,34,100],Z=[-60,0,60],HW=5.5;
@@ -82,7 +82,7 @@ export function buildGrid(plan,trees,tables=[]){const g=new Uint8Array(G.w*G.h).
  for(const[x,z]of[[-4,14],[4,14],[12,14],[-4,47],[4,47],[12,47],[20,47],[20,40],[20,33]])rect(x-1.6,z-1.6,x+1.6,z+1.6,0);
  for(const t of tables)disc(t[0],t[1],1,1,0);for(const t of trees)if(Math.abs(t[0])<134&&t[1]>-94&&t[1]<114){const i=Math.floor(t[0]-G.x0),j=Math.floor(t[1]-G.z0);if(g[j*G.w+i])g[j*G.w+i]=0}
  // kapıların önü her zaman açık
- for(const p of[...PLACES,...HOMES]){const i=Math.floor(p.x-G.x0),j=Math.floor(p.z-G.z0);if(!g[j*G.w+i])g[j*G.w+i]=1}
+ for(const p of[...PLACES,...HOMES,VILLA]){const i=Math.floor(p.x-G.x0),j=Math.floor(p.z-G.z0);if(!g[j*G.w+i])g[j*G.w+i]=1}
  // yalnızca birbirine bağlı alan kalır; kapalı cepler elenir
  const seen=new Uint8Array(g.length),q=[Math.floor(0-G.z0-8)*G.w+Math.floor(0-G.x0)];seen[q[0]]=1;while(q.length){const c=q.pop();for(const n of[c-1,c+1,c-G.w,c+G.w])if(n>=0&&n<g.length&&g[n]&&!seen[n]){seen[n]=1;q.push(n)}}for(let i=0;i<g.length;i++)if(!seen[i])g[i]=0;
  return g}

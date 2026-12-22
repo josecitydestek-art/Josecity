@@ -3,14 +3,17 @@ import {SUPABASE_URL,SUPABASE_KEY} from './config.js';
 const $=s=>document.querySelector(s),note=$('#note'),goog=$('#goog'),gl=$('#goog span'),go=$('#go span'),dlg=$('#prof'),form=$('#pform'),err=$('#perr'),save=$('#psave');
 const say=t=>{note.textContent=t;note.hidden=!t};
 const ready=/^(sb_publishable_|eyJ)/.test(SUPABASE_KEY)&&self===top&&!!self.supabase;
-let sb,user=null,profile=null,busy=false;
+let sb,user=null,profile=null,yeni=false,busy=false;
 
-function paint(){goog.disabled=busy;gl.textContent=!user?'Google ile giriş':profile?'Profilim':'Profilini oluştur';go.textContent=user&&profile?'Şehre gir':'Şehri Tanı';if(user&&profile)say(`Hoş geldiniz, ${profile.first_name} ${profile.last_name}`);self.__hesap={sb,user,profile};dispatchEvent(new Event('jose-hesap'))}
+function paint(){goog.disabled=busy;gl.textContent=!user?'Google ile giriş':profile?'Profilim':'Profilini oluştur';go.textContent=user&&profile?'Şehre gir':'Şehri Tanı';if(user&&profile)say(yeni?`Hoş geldiniz, ${adi()}. Kullanıcı adınız: ${profile.username}. “Profilim” bölümünden değiştirebilirsiniz.`:`Hoş geldiniz, ${adi()}`);self.__hesap={sb,user,profile};dispatchEvent(new Event('jose-hesap'))}
 const fail=(id,t)=>{const i=form.elements[id];i.setAttribute('aria-invalid','true');$('#e-'+id).textContent=t;return i};
 const clear=()=>{err.textContent='';for(const i of form.querySelectorAll('input')){i.removeAttribute('aria-invalid');$('#e-'+i.name).textContent=''}};
+const adi=()=>[profile.first_name,profile.last_name].filter(x=>x&&x!=='-').join(' ');
 function open(){clear();const m=user.user_metadata||{},full=(m.full_name||m.name||'').trim().split(/\s+/),v=profile||{first_name:m.given_name||full.slice(0,-1).join(' ')||full[0]||'',last_name:m.family_name||(full.length>1?full.at(-1):''),username:''};
   for(const k of['first_name','last_name','username'])form.elements[k].value=(v[k]||'').slice(0,50);$('#ptitle').textContent=profile?'Profiliniz':'Profilinizi oluşturun';$('#pmail').textContent=user.email||'';$('#pclose').hidden=!profile;if(!dlg.open)dlg.showModal()}
-async function load(){const{data,error}=await sb.from('profiles').select('first_name,last_name,username').eq('id',user.id).maybeSingle();if(error)throw error;profile=data}
+async function load(){const{data,error}=await sb.from('profiles').select('first_name,last_name,username').eq('id',user.id).maybeSingle();if(error)throw error;profile=data;yeni=false;
+  // ilk giriş: profili sunucu, Google hesabındaki isimle oluşturur. Olmazsa kullanıcı formu kendisi doldurur
+  if(!profile){const r=await sb.rpc('profile_ensure');if(r.error)console.warn(r.error);else if(r.data?.username){profile=r.data;yeni=true}}}
 async function session(s){user=s?.user||null;profile=null;if(!user){paint();return}busy=true;paint();
   try{await load();busy=false;paint();if(!profile)open()}catch(e){console.error(e);busy=false;paint();gl.textContent='Yeniden dene';say('Giriş yapıldı, ancak profiliniz okunamadı. Bağlantınızı kontrol edip yeniden deneyiniz.');retry=true}}
 let retry=false;
@@ -31,8 +34,9 @@ form.addEventListener('submit',async e=>{e.preventDefault();if(save.disabled)ret
   if(bad){bad.focus();return}
   save.disabled=true;save.textContent='Kaydediliyor';
   try{const q=profile?sb.from('profiles').update(v).eq('id',user.id):sb.from('profiles').insert(v),{data,error}=await q.select('first_name,last_name,username').single();
-    if(error){if(error.code==='23505'&&/username/.test(error.message+error.details)){fail('username','Bu kullanıcı adı alınmış. Başka bir ad deneyiniz.').focus()}else if(error.code==='23505'){await load();err.textContent='Profiliniz zaten kayıtlı. Değişiklik için yeniden Kaydet’e basınız.'}else throw error}
-    else{profile=data;paint();dlg.close()}}
+    if(error&&/AYRILMIS/.test(error.message)){fail('username','Bu kullanıcı adı kullanılamaz. Başka bir ad deneyiniz.').focus()}
+    else if(error){if(error.code==='23505'&&/username/.test(error.message+error.details)){fail('username','Bu kullanıcı adı alınmış. Başka bir ad deneyiniz.').focus()}else if(error.code==='23505'){await load();err.textContent='Profiliniz zaten kayıtlı. Değişiklik için yeniden Kaydet’e basınız.'}else throw error}
+    else{profile=data;yeni=false;paint();dlg.close()}}
   catch(x){console.error(x);err.textContent=x?.code==='PGRST301'||x?.status===401?'Oturumunuz sona ermiş. Çıkış yapıp yeniden giriniz.':'Profiliniz kaydedilemedi. Bağlantınızı kontrol edip yeniden deneyiniz.'}
   finally{save.disabled=false;save.textContent='Kaydet'}});
 $('#pclose').addEventListener('click',()=>dlg.close());dlg.addEventListener('cancel',e=>{if(!profile)e.preventDefault()});

@@ -1,0 +1,2 @@
+// her odadan görülebilen odalar (ışın izlemeyle hesaplandı)
+export default {"hol":["hol","salon","yatak","mutfak","banyo","balkon","dis"],"salon":["hol","salon","yatak","mutfak","banyo","balkon","dis"],"yatak":["hol","salon","yatak","mutfak","banyo","balkon","dis"],"mutfak":["hol","salon","yatak","mutfak","banyo","balkon","dis"],"banyo":["hol","salon","yatak","mutfak","banyo","dis"],"balkon":["hol","salon","yatak","mutfak","banyo","balkon","dis"]}
