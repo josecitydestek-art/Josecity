@@ -87,7 +87,12 @@ async function start(){
   /* evin içi daha hafiftir: çözünürlük ayrı ayarlanır, çıkışta şehirdeki ayara dönülür */
   let sehirOlcek=1;const evMod=a=>{if(a){sehirOlcek=scale;if(phone)scale=Math.min(1,scale*1.5)}else scale=sehirOlcek;gov.reset();dirty=true};
   let last=performance.now(),time=0;const hook={tick:null,inside:null}; // yaşam sistemi buraya bağlanır; bağlanmazsa şehir eskisi gibi çalışır
-  function frame(now){if(!test&&gov.atla(now-last))return;const raw=now-last,dt=Math.min(.05,Math.max(0,raw/1000));last=now;time+=calm?0:dt;clock=time;if(dirty)resize();if(hook.inside){hook.inside(dt,time);if(!test)gov.tick(raw,false);return}
+  // levhanın altında cihazın saati ve tarihi; levha ile düğmelerin tam ortasında son bir saniyede gerçekten çizilen kare sayısı
+  const fpsYazi=document.querySelector('#fps'),fpsSayi=fpsYazi.querySelector('span'),saatYazi=document.querySelector('#saat'),levha=document.querySelector('#plate'),dugme=document.querySelector('#tools');
+  const ortala=()=>{const a=levha.getBoundingClientRect(),b=dugme.getBoundingClientRect();if(a.width&&b.width)fpsYazi.style.left=(a.right+b.left)/2+'px'};{const o=new ResizeObserver(ortala);for(const e of[levha,dugme,document.documentElement])o.observe(e)}
+  let fpsN=0,fpsT=0;const saatYaz=new Intl.DateTimeFormat('tr-TR',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'}),tarihYaz=new Intl.DateTimeFormat('tr-TR',{day:'2-digit',month:'2-digit',year:'numeric'});
+  function fpsSay(now,raw){if(!fpsT||raw>1000){fpsT=now;fpsN=0;return}fpsN++;if(now-fpsT>=1000){const d=new Date();fpsSayi.textContent=Math.round(fpsN*1000/(now-fpsT));saatYazi.textContent=`${saatYaz.format(d)}  ·  ${tarihYaz.format(d)}`;fpsYazi.hidden=false;fpsT=now;fpsN=0}}
+  function frame(now){if(!test&&gov.atla(now-last))return;const raw=now-last,dt=Math.min(.05,Math.max(0,raw/1000));last=now;fpsSay(now,raw);time+=calm?0:dt;clock=time;if(dirty)resize();if(hook.inside){hook.inside(dt,time);if(!test)gov.tick(raw,false);return}
     if(intro)introCam(dt);
     else if(fly){fly.k=Math.min(1,fly.k+dt/2.4);const k=fly.k,e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;cam.position.lerpVectors(fly.a,fly.b,e);cam.position.y+=Math.sin(e*Math.PI)*fly.lift;look.lerpVectors(fly.ta,fly.tb,e);cam.lookAt(look);if(k>=1){fly=null;rig.position.copy(cam.position);ctl.target.copy(look);ctl.update();after()}}
     else{ctl.dampingFactor=1-Math.exp(-dt*9);ctl.update(dt);clamp();follow(dt)}

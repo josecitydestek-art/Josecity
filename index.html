@@ -16,9 +16,10 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;min-height:44px;touch-
 .ui{position:fixed;z-index:2;transition:opacity .3s}.clean .ui{opacity:0;pointer-events:none}
 /* emaye sokak levhası */
 #plate{left:max(16px,env(safe-area-inset-left));top:calc(14px + env(safe-area-inset-top));background:var(--blue);border-radius:7px;padding:9px 15px 7px;box-shadow:inset 0 0 0 2px var(--blue),inset 0 0 0 3.5px #fff,0 3px 12px #0005;pointer-events:none}
-#plate h2{margin:0;font-size:23px;line-height:1.05;font-weight:900}#plate p{margin:2px 0 0;font-size:14px;line-height:1.2}
+#plate h2{margin:0;font-size:23px;line-height:1.05;font-weight:900}#plate p{margin:2px 0 0;font-size:14px;line-height:1.2}#saat{position:absolute;left:0;right:0;top:100%;text-align:center;font-weight:700;white-space:pre}#plate #saat{margin-top:5px;font-size:12px;line-height:1}#saat,#fps{font-variant-numeric:tabular-nums;text-shadow:0 0 3px #000c,0 1px 2px #000c}
+#fps{top:calc(23px + env(safe-area-inset-top));transform:translateX(-50%);text-align:center;font-weight:700;font-size:12px;line-height:1;pointer-events:none}#fps small{display:block;font-size:12px;margin-bottom:3px}
 #tools{right:max(16px,env(safe-area-inset-right));top:calc(14px + env(safe-area-inset-top));display:flex;gap:6px}
-#tools button,.seg button{background:#fff;color:var(--ink);border-radius:7px;padding:0 13px;font-weight:700;font-size:15px}#tools button[aria-expanded=true]{background:var(--blue);color:#fff}
+#tools button,.seg button{background:#fff;color:var(--ink);border-radius:7px;padding:0 13px;font-weight:700;font-size:15px}@media(max-width:399px){#tools button{padding:0 9px}}@media(max-width:374px){#tools{gap:4px}#tools button{padding:0 6px;font-size:14px}}@media(max-width:349px){#fps{left:auto!important;right:18px;top:calc(66px + env(safe-area-inset-top));transform:none;display:flex;gap:4px;align-items:baseline}}#tools button[aria-expanded=true]{background:var(--blue);color:#fff}
 #dock{left:0;right:0;bottom:0;padding:44px 0 calc(12px + env(safe-area-inset-bottom));background:linear-gradient(#0000,#04142ab8);pointer-events:none;display:grid;gap:9px}
 #dock>*{pointer-events:auto}
 #chips{display:flex;gap:7px;overflow-x:auto;padding:3px 16px;scrollbar-width:none;touch-action:pan-x}#chips::-webkit-scrollbar{display:none}
@@ -26,7 +27,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;min-height:44px;touch-
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px;background:#fff;border-radius:8px;padding:3px}.seg button{padding:0 8px;min-height:44px;border-radius:5px;background:none}.seg button[aria-pressed=true]{background:var(--blue);color:#fff}
 #dock .seg{margin:0 16px;max-width:400px}
 @media(min-width:900px){#dock{grid-template-columns:minmax(0,1fr) 360px;align-items:center}#dock .seg{margin:0 16px 0 0;width:344px}}
-.sheet{right:max(16px,env(safe-area-inset-right));top:calc(82px + env(safe-area-inset-top));width:min(640px,calc(100vw - 32px));background:#fff;color:var(--ink);border-radius:10px;padding:14px;box-shadow:0 12px 44px #0006;max-height:calc(100dvh - 210px);overflow:auto}
+.sheet{right:max(16px,env(safe-area-inset-right));top:calc(101px + env(safe-area-inset-top));width:min(640px,calc(100vw - 32px));background:#fff;color:var(--ink);border-radius:10px;padding:14px;box-shadow:0 12px 44px #0006;max-height:calc(100dvh - 229px);overflow:auto}
 .sheet h2{margin:2px 0 10px;font-size:20px;font-weight:900;line-height:1.1}.sheet p{margin:10px 0 0;font-size:14px;color:#3b4c60}
 #plan{position:relative;border-radius:6px;overflow:hidden}#plan svg{display:block;width:100%}
 #plan button{position:absolute;transform:translate(-50%,-50%);background:none;padding:0;min-width:44px;display:grid;place-items:center;white-space:nowrap}
@@ -88,7 +89,8 @@ body:not(.in) .ui{opacity:0;pointer-events:none}.ui{transition:opacity .8s}
 <button id="goog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c.6-4.4 3.8-6.5 8-6.5s7.4 2.1 8 6.5"/></svg><span>Google ile giriş</span></button>
 <div id="state"><div><p id="step" role="status">Şehir uyanıyor</p><span id="pct">%0</span></div><b></b></div><a class="priv" href="gizlilik.html">Gizlilik</a></div></section><div id="veil"></div>
 <canvas id="c" aria-label="JOSE CITY şehrinin üç boyutlu görünümü. Sürükleyerek döndürünüz, iki parmakla yaklaşınız."></canvas>
-<header id="plate" class="ui" inert><h2>JOSE CITY</h2><p id="where">Genel görünüm</p></header>
+<header id="plate" class="ui" inert><h2>JOSE CITY</h2><p id="where">Genel görünüm</p><p id="saat" aria-hidden="true"></p></header>
+<div id="fps" class="ui" aria-hidden="true" hidden><small>FPS</small><span></span></div>
 <div id="tools" class="ui" inert><button data-open="mapp" aria-expanded="false">Harita</button><button data-open="setp" aria-expanded="false">Görüntü</button></div>
 <section id="mapp" class="ui sheet" hidden><h2>Şehir haritası</h2><div id="plan"></div><p>Gitmek istediğiniz yere dokununuz.</p></section>
 <section id="setp" class="ui sheet" hidden><h2>Görüntü kalitesi</h2><div class="seg"><button data-q="oto">Akıcı</button><button data-q="yuksek">Yüksek</button><button data-q="uhd">4K</button></div><p>Çözünürlük: <span id="res"></span></p><p>4K, güçlü bir ekran kartı ister. Telefonda Akıcı önerilir.</p><button data-hide style="margin-top:12px;width:100%;background:var(--blue);color:#fff;border-radius:7px;font-weight:700">Düğmeleri gizle</button><p>Geri getirmek için ekrana bir kez dokununuz.</p></section>
